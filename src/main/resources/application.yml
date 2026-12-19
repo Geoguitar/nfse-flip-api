@@ -4,7 +4,7 @@ spring:
   application:
     name: nfse-cloud-api
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/nfsecloud}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/nfseflip}
     username: ${DB_USER:nfse}
     password: ${DB_PASSWORD:change-me}
   jpa:

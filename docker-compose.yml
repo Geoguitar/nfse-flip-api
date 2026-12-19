@@ -1,23 +1,88 @@
+
 services:
   postgres:
     image: postgres:16
+    container_name: nfse-postgres
     environment:
-      POSTGRES_DB: nfsecloud
+      POSTGRES_DB: nfseflip
       POSTGRES_USER: nfse
       POSTGRES_PASSWORD: change-me
-    ports: ["5432:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
   rabbitmq:
     image: rabbitmq:3-management
-    ports: ["5672:5672","15672:15672"]
+    container_name: nfse-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: nfse
+      RABBITMQ_DEFAULT_PASS: change-me
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitdata:/var/lib/rabbitmq
+    restart: unless-stopped
+
   minio:
-    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
-    command: server /data --console-address ":9001"
+    image: quay.io/minio/aistor/minio:latest
+    container_name: nfse-minio
+    command: server /data --console-address ":9001" --license /minio.license
     environment:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin
-    ports: ["9000:9000","9001:9001"]
-    volumes: [miniodata:/data]
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+      - ./minio.license:/minio.license:ro
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  rabbitdata:
   miniodata:
+
+
+#services:
+#  postgres:
+#    image: postgres:16
+#    environment:
+#      POSTGRES_DB: nfsecloud
+#      POSTGRES_USER: nfse
+#      POSTGRES_PASSWORD: change-me
+#    ports: ["5432:5432"]
+#    volumes: [pgdata:/var/lib/postgresql/data]
+#  rabbitmq:
+#    image: rabbitmq:3-management
+#    ports: ["5672:5672","15672:15672"]
+##  minio:
+##    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+##    command: server /data --console-address ":9001"
+##    environment:
+##      MINIO_ROOT_USER: minioadmin
+##      MINIO_ROOT_PASSWORD: minioadmin
+##    ports: ["9000:9000","9001:9001"]
+##    volumes: [miniodata:/data]
+##volumes:
+##  pgdata:
+##  miniodata:
+#
+#
+#  minio:
+#    image: quay.io/minio/aistor/minio:latest
+#    container_name: nfse-minio
+#    command: server /data --console-address ":9001" --license /minio.license
+#    environment:
+#      MINIO_ROOT_USER: minioadmin
+#      MINIO_ROOT_PASSWORD: minioadmin
+#    ports:
+#      - "9000:9000"
+#      - "9001:9001"
+#    volumes:
+#      - miniodata:/data
+#      - ./minio.license:/minio.license:ro
+#    restart: unless-stopped
