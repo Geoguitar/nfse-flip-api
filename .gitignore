@@ -110,3 +110,8 @@ jacoco.exec
 
 # Local configuration overrides
 docker-compose.override.yml
+
+.env
+.env.example
+minio.license
+.../storage/
