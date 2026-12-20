@@ -16,7 +16,7 @@ Configure as variáveis no ambiente do processo Java e execute:
 ```bash
 mvn spring-boot:run
 ```
-Swagger: http://localhost:8080/swagger-ui.html
+Swagger: http://localhost:8080/swagger-ui/index.html
 
 ## Estado desta entrega
 Inclui fundação Maven, configuração, migração inicial, JWT, entidades iniciais, armazenamento MinIO, fila RabbitMQ, endpoints-base de login/empresa/sincronização e cliente ADN inicial.
