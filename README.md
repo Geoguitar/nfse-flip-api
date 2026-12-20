@@ -1,4 +1,4 @@
-# NFS-e Cloud API
+# NFS-e Flip API
 
 Base inicial de uma API REST modular em Java 21 + Spring Boot, PostgreSQL, Flyway, RabbitMQ e MinIO.
 
