@@ -19,18 +19,59 @@ public class JwtAuthFilter extends OncePerRequestFilter {
   this.jwt=jwt;
   this.users=users;
  }
+
+
+// @Override
+// protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
+//         throws ServletException, IOException {
+//  String h=req.getHeader("Authorization");
+//  if (h != null && h.startsWith("Bearer ") && SecurityContextHolder.getContext().getAuthentication()==null) {
+//   try {
+//    var details=users.loadUserByUsername(jwt.subject(h.substring(7)));
+//    var auth=new UsernamePasswordAuthenticationToken(details,null,details.getAuthorities());
+//    auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(req));
+//    SecurityContextHolder.getContext().setAuthentication(auth);
+//   } catch (RuntimeException ignored) { SecurityContextHolder.clearContext(); }
+//  }
+//  chain.doFilter(req,res);
+// }
+
+
  @Override
- protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
-         throws ServletException, IOException {
-  String h=req.getHeader("Authorization");
-  if (h != null && h.startsWith("Bearer ") && SecurityContextHolder.getContext().getAuthentication()==null) {
+ protected void doFilterInternal(HttpServletRequest req,
+                                 HttpServletResponse res,
+                                 FilterChain chain) throws ServletException, IOException {
+
+  String h = req.getHeader("Authorization");
+
+  if (h != null && h.startsWith("Bearer ")
+          && SecurityContextHolder.getContext().getAuthentication() == null) {
    try {
-    var details=users.loadUserByUsername(jwt.subject(h.substring(7)));
-    var auth=new UsernamePasswordAuthenticationToken(details,null,details.getAuthorities());
-    auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(req));
+    String subject = jwt.subject(h.substring(7));
+    System.out.println("JWT SUBJECT: " + subject);
+
+    var details = users.loadUserByUsername(subject);
+
+    var auth = new UsernamePasswordAuthenticationToken(
+            details, null, details.getAuthorities());
+
+    auth.setDetails(
+            new WebAuthenticationDetailsSource().buildDetails(req));
+
     SecurityContextHolder.getContext().setAuthentication(auth);
-   } catch (RuntimeException ignored) { SecurityContextHolder.clearContext(); }
+
+    System.out.println("JWT AUTENTICADO COM SUCESSO");
+
+   } catch (RuntimeException e) {
+    System.out.println("ERRO AO VALIDAR JWT: " + e.getMessage());
+    SecurityContextHolder.clearContext();
+   }
+  } else {
+   System.out.println("AUTHORIZATION AUSENTE OU FORMATO INVALIDO");
   }
-  chain.doFilter(req,res);
+
+  chain.doFilter(req, res);
  }
+
+
 }
